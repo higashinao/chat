@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>リアルタイムチャット</title>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='s.css') }}"> 
+</head>
+<body>
+    <div class="chat-container">
+        
+        <h1>グループチャット (デモ)</h1>
+
+        <ul id="messages"></ul>
+
+        <form id="form" action="">
+            <input id="input" autocomplete="off" placeholder="メッセージを入力..." />
+            <button>送信</button>
+        </form>
+
+    </div> 
+    <script>
+        // 🚨 重要：[PCのIPv4アドレス]の部分を、ipconfigコマンドで調べたPCの実際のIPアドレスに置き換えてください（例: 192.168.1.5）。
+        const socket = io('http://192.168.10.24:8080'); 
+
+        const form = document.getElementById('form');
+        const input = document.getElementById('input');
+        const messages = document.getElementById('messages');
+
+        // フォームが送信された時の処理
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            if (input.value) {
+                socket.emit('message', input.value);
+                input.value = ''; 
+            }
+        });
+
+        // サーバーから 'message' イベントでメッセージを受信した時の処理
+        socket.on('message', function(msg) {
+            const item = document.createElement('li');
+            item.textContent = msg;
+            messages.appendChild(item);
+            // 最新メッセージが見えるように自動スクロール
+            window.scrollTo(0, document.body.scrollHeight);
+        });
+    </script>
+</body>
+</html>
